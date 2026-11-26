@@ -7,10 +7,14 @@ on:
     paths:
       - '.github/workflows/test-js.yml'
       - 'packages/react-native-mmkv/**'
+      - 'example/__tests__/**'
+      - 'jest.config.js'
   pull_request:
     paths:
       - '.github/workflows/test-js.yml'
       - 'packages/react-native-mmkv/**'
+      - 'example/__tests__/**'
+      - 'jest.config.js'
 
 jobs:
   test:

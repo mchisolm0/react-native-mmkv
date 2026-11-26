@@ -22,5 +22,22 @@ module.exports = {
         '!packages/react-native-mmkv/src/**/*.d.ts'
       ]
     },
+    {
+      // The example app's Harness tests, run against the Jest mock.
+      displayName: 'mock',
+      testMatch: ['<rootDir>/example/__tests__/**/*.harness.ts'],
+      preset: '@react-native/jest-preset',
+      transform: {
+        '^.+\\.(js|jsx|ts|tsx)$': 'babel-jest'
+      },
+      transformIgnorePatterns: [
+        'node_modules/(?!(react-native|@react-native|react-native-.*)/)'
+      ],
+      moduleNameMapper: {
+        '^react-native-harness$': '<rootDir>/example/__tests__/jestHarness.ts',
+        '^react-native-mmkv$': '<rootDir>/packages/react-native-mmkv/src',
+        '^react-native-nitro-modules$': '<rootDir>/packages/react-native-mmkv/__mocks__/react-native-nitro-modules.js'
+      },
+    },
   ]
 }

@@ -5,7 +5,7 @@ import {
   beforeEach,
   afterEach,
 } from 'react-native-harness';
-import { Platform } from 'react-native';
+import { itOn } from './platforms';
 import { MMKV, createMMKV, deleteMMKV, existsMMKV } from 'react-native-mmkv';
 
 const waitForNextTick = async () => {
@@ -225,11 +225,10 @@ describe('MMKV Core Functionality', () => {
   });
 
   describe('ArrayBuffer/Buffer Operations', () => {
-    it('should store and retrieve ArrayBuffer correctly', (context) => {
-      context.skip(
-        Platform.OS === 'web',
-        'ArrayBuffer round-trip is not supported by the web',
-      );
+    itOn(
+      ['native', 'mock'],
+      'ArrayBuffer round-trip is not supported by the web',
+    )('should store and retrieve ArrayBuffer correctly', () => {
       const key = 'bufferTest';
       const data = new Uint8Array([1, 2, 3, 4, 5, 255]);
       const buffer = data.buffer;
@@ -244,11 +243,10 @@ describe('MMKV Core Functionality', () => {
       expect(retrievedArray).toEqual(data);
     });
 
-    it('should handle empty ArrayBuffer', (context) => {
-      context.skip(
-        Platform.OS === 'web',
-        'ArrayBuffer round-trip is not supported by the web',
-      );
+    itOn(
+      ['native', 'mock'],
+      'ArrayBuffer round-trip is not supported by the web',
+    )('should handle empty ArrayBuffer', () => {
       const key = 'emptyBuffer';
       const emptyBuffer = new ArrayBuffer(0);
 
@@ -259,11 +257,10 @@ describe('MMKV Core Functionality', () => {
       expect(retrieved!.byteLength).toStrictEqual(0);
     });
 
-    it('should handle large ArrayBuffer', (context) => {
-      context.skip(
-        Platform.OS === 'web',
-        'ArrayBuffer round-trip is not supported by the web',
-      );
+    itOn(
+      ['native', 'mock'],
+      'ArrayBuffer round-trip is not supported by the web',
+    )('should handle large ArrayBuffer', () => {
       const key = 'largeBuffer';
       const size = 1024 * 1024; // 1MB
       const data = new Uint8Array(size);
@@ -287,11 +284,10 @@ describe('MMKV Core Functionality', () => {
       }
     });
 
-    it('should handle different typed arrays', (context) => {
-      context.skip(
-        Platform.OS === 'web',
-        'typed-array round-trip is not supported by the web',
-      );
+    itOn(
+      ['native', 'mock'],
+      'typed-array round-trip is not supported by the web',
+    )('should handle different typed arrays', () => {
       const int16Data = new Int16Array([1000, -1000, 32767, -32768]);
       const float32Data = new Float32Array([3.14159, -2.718, 1.414]);
       const uint32Data = new Uint32Array([0, 1, 4294967295]);
@@ -309,11 +305,10 @@ describe('MMKV Core Functionality', () => {
       expect(uint32Retrieved).toEqual(uint32Data);
     });
 
-    it('should handle buffer type interpretation', (context) => {
-      context.skip(
-        Platform.OS === 'web',
-        'ArrayBuffer round-trip is not supported by the web',
-      );
+    itOn(
+      ['native', 'mock'],
+      'ArrayBuffer round-trip is not supported by the web',
+    )('should handle buffer type interpretation', () => {
       const key = 'bufferTypeTest';
       const data = new Uint8Array([65, 66, 67]); // 'ABC' in ASCII
 
@@ -455,11 +450,10 @@ describe('MMKV Configuration & Multiple Instances', () => {
       instances.forEach((instance) => instance.clearAll());
     });
 
-    it('should import other keys properly', (context) => {
-      context.skip(
-        Platform.OS === 'web',
-        'importAllFrom semantics are not supported on web',
-      );
+    itOn(
+      ['native', 'mock'],
+      'importAllFrom semantics are not supported on web',
+    )('should import other keys properly', () => {
       const storage1 = createMMKV({ id: 'first-storage' });
       const storage2 = createMMKV({ id: 'second-storage' });
       storage1.clearAll();
@@ -519,171 +513,191 @@ describe('MMKV Encryption & Security', () => {
   });
 
   describe('Encryption (AES-128)', () => {
-    it('should create encrypted instance and store data', (context) => {
-      context.skip(Platform.OS === 'web', 'encryption is not supported on Web');
-      const encryptionKey = 'test-key-123456';
-      const storage = createMMKV({
-        id: 'encrypted-test-128',
-        encryptionKey,
-      });
+    itOn(['native', 'mock'], 'encryption is not supported on Web')(
+      'should create encrypted instance and store data',
+      () => {
+        const encryptionKey = 'test-key-123456';
+        const storage = createMMKV({
+          id: 'encrypted-test-128',
+          encryptionKey,
+        });
 
-      storage.set('secret-data', 'confidential information');
-      storage.set('secret-number', 42);
-      storage.set('secret-boolean', true);
+        storage.set('secret-data', 'confidential information');
+        storage.set('secret-number', 42);
+        storage.set('secret-boolean', true);
 
-      expect(storage.getString('secret-data')).toStrictEqual(
-        'confidential information',
-      );
-      expect(storage.getNumber('secret-number')).toStrictEqual(42);
-      expect(storage.getBoolean('secret-boolean')).toStrictEqual(true);
-    });
+        expect(storage.getString('secret-data')).toStrictEqual(
+          'confidential information',
+        );
+        expect(storage.getNumber('secret-number')).toStrictEqual(42);
+        expect(storage.getBoolean('secret-boolean')).toStrictEqual(true);
+      },
+    );
 
-    it('should isolate encrypted and non-encrypted instances', (context) => {
-      context.skip(Platform.OS === 'web', 'encryption is not supported on Web');
-      const plainStorage = createMMKV({ id: 'plain-test' });
-      const encryptedStorage = createMMKV({
-        id: 'encrypted-isolation-test-128',
-        encryptionKey: 'secret-key-456',
-      });
+    itOn(['native', 'mock'], 'encryption is not supported on Web')(
+      'should isolate encrypted and non-encrypted instances',
+      () => {
+        const plainStorage = createMMKV({ id: 'plain-test' });
+        const encryptedStorage = createMMKV({
+          id: 'encrypted-isolation-test-128',
+          encryptionKey: 'secret-key-456',
+        });
 
-      const key = 'shared-key';
-      plainStorage.set(key, 'plain-value');
-      encryptedStorage.set(key, 'encrypted-value');
+        const key = 'shared-key';
+        plainStorage.set(key, 'plain-value');
+        encryptedStorage.set(key, 'encrypted-value');
 
-      expect(plainStorage.getString(key)).toStrictEqual('plain-value');
-      expect(encryptedStorage.getString(key)).toStrictEqual('encrypted-value');
+        expect(plainStorage.getString(key)).toStrictEqual('plain-value');
+        expect(encryptedStorage.getString(key)).toStrictEqual(
+          'encrypted-value',
+        );
 
-      // Clean up
-      plainStorage.clearAll();
-      encryptedStorage.clearAll();
-    });
+        // Clean up
+        plainStorage.clearAll();
+        encryptedStorage.clearAll();
+      },
+    );
 
-    it('should handle recryption', (context) => {
-      context.skip(Platform.OS === 'web', 'encryption is not supported on Web');
-      const storage = createMMKV({ id: 'recrypt-test-128' });
+    itOn(['native'], 'encryption is not supported on Web or the mock')(
+      'should handle recryption',
+      () => {
+        const storage = createMMKV({ id: 'recrypt-test-128' });
 
-      expect(storage.isEncrypted).toStrictEqual(false);
+        expect(storage.isEncrypted).toStrictEqual(false);
 
-      // Set data without encryption
-      storage.set('data-key', 'original-data');
-      expect(storage.getString('data-key')).toStrictEqual('original-data');
+        // Set data without encryption
+        storage.set('data-key', 'original-data');
+        expect(storage.getString('data-key')).toStrictEqual('original-data');
 
-      // Encrypt the storage
-      storage.encrypt('new-encryption-key');
-      expect(storage.isEncrypted).toStrictEqual(true);
-      expect(storage.getString('data-key')).toStrictEqual('original-data');
+        // Encrypt the storage
+        storage.encrypt('new-encryption-key');
+        expect(storage.isEncrypted).toStrictEqual(true);
+        expect(storage.getString('data-key')).toStrictEqual('original-data');
 
-      // Change encryption key
-      storage.encrypt('different-key-123');
-      expect(storage.isEncrypted).toStrictEqual(true);
-      expect(storage.getString('data-key')).toStrictEqual('original-data');
+        // Change encryption key
+        storage.encrypt('different-key-123');
+        expect(storage.isEncrypted).toStrictEqual(true);
+        expect(storage.getString('data-key')).toStrictEqual('original-data');
 
-      // Remove encryption
-      storage.decrypt();
-      expect(storage.isEncrypted).toStrictEqual(false);
-      expect(storage.getString('data-key')).toStrictEqual('original-data');
-    });
+        // Remove encryption
+        storage.decrypt();
+        expect(storage.isEncrypted).toStrictEqual(false);
+        expect(storage.getString('data-key')).toStrictEqual('original-data');
+      },
+    );
 
-    it('should handle encryption key validation', (context) => {
-      context.skip(Platform.OS === 'web', 'encryption is not supported on Web');
-      // Test maximum key length (16 bytes)
-      const maxKey = '1234567890123456'; // exactly 16 characters
-      const storage = createMMKV({
-        id: 'key-validation-test',
-        encryptionKey: maxKey,
-      });
+    itOn(['native'], 'encryption is not supported on Web or the mock')(
+      'should handle encryption key validation',
+      () => {
+        // Test maximum key length (16 bytes)
+        const maxKey = '1234567890123456'; // exactly 16 characters
+        const storage = createMMKV({
+          id: 'key-validation-test',
+          encryptionKey: maxKey,
+        });
 
-      expect(storage.isEncrypted).toStrictEqual(true);
-      storage.set('test', 'value');
-      expect(storage.getString('test')).toStrictEqual('value');
+        expect(storage.isEncrypted).toStrictEqual(true);
+        storage.set('test', 'value');
+        expect(storage.getString('test')).toStrictEqual('value');
 
-      storage.clearAll();
-    });
+        storage.clearAll();
+      },
+    );
   });
 
   describe('Encryption (AES-256)', () => {
-    it('should create encrypted instance and store data', (context) => {
-      context.skip(Platform.OS === 'web', 'encryption is not supported on Web');
-      const encryptionKey = 'test-key-123456-longer-than-16';
-      const storage = createMMKV({
-        id: 'encrypted-test-256',
-        encryptionKey,
-        encryptionType: 'AES-256',
-      });
+    itOn(['native', 'mock'], 'encryption is not supported on Web')(
+      'should create encrypted instance and store data',
+      () => {
+        const encryptionKey = 'test-key-123456-longer-than-16';
+        const storage = createMMKV({
+          id: 'encrypted-test-256',
+          encryptionKey,
+          encryptionType: 'AES-256',
+        });
 
-      storage.set('secret-data', 'confidential information');
-      storage.set('secret-number', 42);
-      storage.set('secret-boolean', true);
+        storage.set('secret-data', 'confidential information');
+        storage.set('secret-number', 42);
+        storage.set('secret-boolean', true);
 
-      expect(storage.getString('secret-data')).toStrictEqual(
-        'confidential information',
-      );
-      expect(storage.getNumber('secret-number')).toStrictEqual(42);
-      expect(storage.getBoolean('secret-boolean')).toStrictEqual(true);
-    });
+        expect(storage.getString('secret-data')).toStrictEqual(
+          'confidential information',
+        );
+        expect(storage.getNumber('secret-number')).toStrictEqual(42);
+        expect(storage.getBoolean('secret-boolean')).toStrictEqual(true);
+      },
+    );
 
-    it('should isolate encrypted and non-encrypted instances', (context) => {
-      context.skip(Platform.OS === 'web', 'encryption is not supported on Web');
-      const plainStorage = createMMKV({ id: 'plain-test' });
-      const encryptedStorage = createMMKV({
-        id: 'encrypted-isolation-test-256',
-        encryptionKey: 'secret-key-456',
-        encryptionType: 'AES-256',
-      });
+    itOn(['native', 'mock'], 'encryption is not supported on Web')(
+      'should isolate encrypted and non-encrypted instances',
+      () => {
+        const plainStorage = createMMKV({ id: 'plain-test' });
+        const encryptedStorage = createMMKV({
+          id: 'encrypted-isolation-test-256',
+          encryptionKey: 'secret-key-456',
+          encryptionType: 'AES-256',
+        });
 
-      const key = 'shared-key';
-      plainStorage.set(key, 'plain-value');
-      encryptedStorage.set(key, 'encrypted-value');
+        const key = 'shared-key';
+        plainStorage.set(key, 'plain-value');
+        encryptedStorage.set(key, 'encrypted-value');
 
-      expect(plainStorage.getString(key)).toStrictEqual('plain-value');
-      expect(encryptedStorage.getString(key)).toStrictEqual('encrypted-value');
+        expect(plainStorage.getString(key)).toStrictEqual('plain-value');
+        expect(encryptedStorage.getString(key)).toStrictEqual(
+          'encrypted-value',
+        );
 
-      // Clean up
-      plainStorage.clearAll();
-      encryptedStorage.clearAll();
-    });
+        // Clean up
+        plainStorage.clearAll();
+        encryptedStorage.clearAll();
+      },
+    );
 
-    it('should handle recryption', (context) => {
-      context.skip(Platform.OS === 'web', 'encryption is not supported on Web');
-      // TODO: Add encryptionType to recrypt
-      const storage = createMMKV({ id: 'recrypt-test-256' });
-      expect(storage.isEncrypted).toStrictEqual(false);
+    itOn(['native'], 'encryption is not supported on Web or the mock')(
+      'should handle recryption',
+      () => {
+        // TODO: Add encryptionType to recrypt
+        const storage = createMMKV({ id: 'recrypt-test-256' });
+        expect(storage.isEncrypted).toStrictEqual(false);
 
-      // Set data without encryption
-      storage.set('data-key', 'original-data');
-      expect(storage.getString('data-key')).toStrictEqual('original-data');
+        // Set data without encryption
+        storage.set('data-key', 'original-data');
+        expect(storage.getString('data-key')).toStrictEqual('original-data');
 
-      // Encrypt the storage
-      storage.encrypt('new-encryption-key', 'AES-256');
-      expect(storage.isEncrypted).toStrictEqual(true);
-      expect(storage.getString('data-key')).toStrictEqual('original-data');
+        // Encrypt the storage
+        storage.encrypt('new-encryption-key', 'AES-256');
+        expect(storage.isEncrypted).toStrictEqual(true);
+        expect(storage.getString('data-key')).toStrictEqual('original-data');
 
-      // Change encryption key
-      storage.encrypt('different-key-123', 'AES-256');
-      expect(storage.isEncrypted).toStrictEqual(true);
-      expect(storage.getString('data-key')).toStrictEqual('original-data');
+        // Change encryption key
+        storage.encrypt('different-key-123', 'AES-256');
+        expect(storage.isEncrypted).toStrictEqual(true);
+        expect(storage.getString('data-key')).toStrictEqual('original-data');
 
-      // Remove encryption
-      storage.decrypt();
-      expect(storage.isEncrypted).toStrictEqual(false);
-      expect(storage.getString('data-key')).toStrictEqual('original-data');
-    });
+        // Remove encryption
+        storage.decrypt();
+        expect(storage.isEncrypted).toStrictEqual(false);
+        expect(storage.getString('data-key')).toStrictEqual('original-data');
+      },
+    );
 
-    it('should handle encryption key validation', (context) => {
-      context.skip(Platform.OS === 'web', 'encryption is not supported on Web');
-      // Test maximum key length (32 bytes)
-      const maxKey = '12345678901234561234567890123456'; // exactly 32 characters
-      const storage = createMMKV({
-        id: 'key-validation-test',
-        encryptionKey: maxKey,
-        encryptionType: 'AES-256',
-      });
+    itOn(['native', 'mock'], 'encryption is not supported on Web')(
+      'should handle encryption key validation',
+      () => {
+        // Test maximum key length (32 bytes)
+        const maxKey = '12345678901234561234567890123456'; // exactly 32 characters
+        const storage = createMMKV({
+          id: 'key-validation-test',
+          encryptionKey: maxKey,
+          encryptionType: 'AES-256',
+        });
 
-      storage.set('test', 'value');
-      expect(storage.getString('test')).toStrictEqual('value');
+        storage.set('test', 'value');
+        expect(storage.getString('test')).toStrictEqual('value');
 
-      storage.clearAll();
-    });
+        storage.clearAll();
+      },
+    );
   });
 });
 
@@ -692,14 +706,16 @@ describe('MMKV Read-Only Mode', () => {
   // mode it cannot be reopened with a different mode in the same process.
   // These tests use an ID that is only ever opened as read-only.
 
-  it('should report isReadOnly as true', (context) => {
-    context.skip(
-      Platform.OS === 'web',
-      'read-only mode is not implemented on Web',
-    );
-    const storage = createMMKV({ id: 'read-only-fresh-test', readOnly: true });
-    expect(storage.isReadOnly).toStrictEqual(true);
-  });
+  itOn(['native', 'mock'], 'read-only mode is not implemented on Web')(
+    'should report isReadOnly as true',
+    () => {
+      const storage = createMMKV({
+        id: 'read-only-fresh-test',
+        readOnly: true,
+      });
+      expect(storage.isReadOnly).toStrictEqual(true);
+    },
+  );
 
   it('should report isReadOnly as false for writable instance', () => {
     const storage = createMMKV({ id: 'writable-mode-test' });
@@ -707,47 +723,49 @@ describe('MMKV Read-Only Mode', () => {
     storage.clearAll();
   });
 
-  it('should throw when trying to set a value', (context) => {
-    context.skip(
-      Platform.OS === 'web',
-      'read-only mode is not implemented on Web',
-    );
-    const storage = createMMKV({ id: 'read-only-set-test', readOnly: true });
-    expect(() => storage.set('key', 'value')).toThrow();
-  });
+  itOn(['native', 'mock'], 'read-only mode is not implemented on Web')(
+    'should throw when trying to set a value',
+    () => {
+      const storage = createMMKV({ id: 'read-only-set-test', readOnly: true });
+      expect(() => storage.set('key', 'value')).toThrow();
+    },
+  );
 
-  it('should not remove values in read-only mode', (context) => {
-    context.skip(
-      Platform.OS === 'web',
-      'read-only mode is not implemented on Web',
-    );
-    const storage = createMMKV({ id: 'read-only-remove-test', readOnly: true });
-    // MMKV silently no-ops remove on read-only instances
-    expect(storage.remove('key')).toStrictEqual(false);
-  });
+  itOn(['native', 'mock'], 'read-only mode is not implemented on Web')(
+    'should not remove values in read-only mode',
+    () => {
+      const storage = createMMKV({
+        id: 'read-only-remove-test',
+        readOnly: true,
+      });
+      // MMKV silently no-ops remove on read-only instances
+      expect(storage.remove('key')).toStrictEqual(false);
+    },
+  );
 
-  it('should not clear values in read-only mode', (context) => {
-    context.skip(
-      Platform.OS === 'web',
-      'read-only mode is not implemented on Web',
-    );
-    const storage = createMMKV({ id: 'read-only-clear-test', readOnly: true });
-    // MMKV silently no-ops clearAll on read-only instances
-    storage.clearAll();
-    expect(storage.length).toStrictEqual(0);
-  });
+  itOn(['native', 'mock'], 'read-only mode is not implemented on Web')(
+    'should not clear values in read-only mode',
+    () => {
+      const storage = createMMKV({
+        id: 'read-only-clear-test',
+        readOnly: true,
+      });
+      // MMKV silently no-ops clearAll on read-only instances
+      storage.clearAll();
+      expect(storage.length).toStrictEqual(0);
+    },
+  );
 
-  it('should support contains and getAllKeys on empty read-only instance', (context) => {
-    context.skip(
-      Platform.OS === 'web',
-      'read-only mode is not implemented on Web',
-    );
-    const storage = createMMKV({ id: 'read-only-keys-test', readOnly: true });
+  itOn(['native', 'mock'], 'read-only mode is not implemented on Web')(
+    'should support contains and getAllKeys on empty read-only instance',
+    () => {
+      const storage = createMMKV({ id: 'read-only-keys-test', readOnly: true });
 
-    expect(storage.contains('nonexistent')).toBe(false);
-    expect(storage.getAllKeys()).toEqual([]);
-    expect(storage.length).toStrictEqual(0);
-  });
+      expect(storage.contains('nonexistent')).toBe(false);
+      expect(storage.getAllKeys()).toEqual([]);
+      expect(storage.length).toStrictEqual(0);
+    },
+  );
 });
 
 describe('MMKV Compare Before Set', () => {
@@ -993,70 +1011,66 @@ describe('MMKV Multi-Process Mode', () => {
     }
   });
 
-  it('should create an instance in multi-process mode', (context) => {
-    context.skip(
-      Platform.OS === 'web',
-      'multi-process mode is not supported on Web',
-    );
-    const storage = createMMKV({
-      id: 'multi-process-test',
-      mode: 'multi-process',
-    });
+  itOn(['native', 'mock'], 'multi-process mode is not supported on Web')(
+    'should create an instance in multi-process mode',
+    () => {
+      const storage = createMMKV({
+        id: 'multi-process-test',
+        mode: 'multi-process',
+      });
 
-    storage.set('key', 'value');
-    expect(storage.getString('key')).toStrictEqual('value');
-  });
+      storage.set('key', 'value');
+      expect(storage.getString('key')).toStrictEqual('value');
+    },
+  );
 
-  it('should store and retrieve all value types in multi-process mode', (context) => {
-    context.skip(
-      Platform.OS === 'web',
-      'multi-process mode is not supported on Web',
-    );
-    const storage = createMMKV({
-      id: 'multi-process-test',
-      mode: 'multi-process',
-    });
+  itOn(['native', 'mock'], 'multi-process mode is not supported on Web')(
+    'should store and retrieve all value types in multi-process mode',
+    () => {
+      const storage = createMMKV({
+        id: 'multi-process-test',
+        mode: 'multi-process',
+      });
 
-    storage.set('str', 'hello');
-    storage.set('num', 3.14);
-    storage.set('bool', true);
-    storage.set('buf', new Uint8Array([10, 20, 30]).buffer);
+      storage.set('str', 'hello');
+      storage.set('num', 3.14);
+      storage.set('bool', true);
+      storage.set('buf', new Uint8Array([10, 20, 30]).buffer);
 
-    expect(storage.getString('str')).toStrictEqual('hello');
-    expect(storage.getNumber('num')).toStrictEqual(3.14);
-    expect(storage.getBoolean('bool')).toStrictEqual(true);
-    expect(new Uint8Array(storage.getBuffer('buf')!)).toEqual(
-      new Uint8Array([10, 20, 30]),
-    );
-  });
+      expect(storage.getString('str')).toStrictEqual('hello');
+      expect(storage.getNumber('num')).toStrictEqual(3.14);
+      expect(storage.getBoolean('bool')).toStrictEqual(true);
+      expect(new Uint8Array(storage.getBuffer('buf')!)).toEqual(
+        new Uint8Array([10, 20, 30]),
+      );
+    },
+  );
 
-  it('should support remove, contains and clearAll in multi-process mode', (context) => {
-    context.skip(
-      Platform.OS === 'web',
-      'multi-process mode is not supported on Web',
-    );
-    const storage = createMMKV({
-      id: 'multi-process-test',
-      mode: 'multi-process',
-    });
+  itOn(['native', 'mock'], 'multi-process mode is not supported on Web')(
+    'should support remove, contains and clearAll in multi-process mode',
+    () => {
+      const storage = createMMKV({
+        id: 'multi-process-test',
+        mode: 'multi-process',
+      });
 
-    storage.set('a', 'one');
-    storage.set('b', 'two');
-    expect(storage.contains('a')).toBe(true);
+      storage.set('a', 'one');
+      storage.set('b', 'two');
+      expect(storage.contains('a')).toBe(true);
 
-    storage.remove('a');
-    expect(storage.contains('a')).toBe(false);
-    expect(storage.getString('b')).toStrictEqual('two');
+      storage.remove('a');
+      expect(storage.contains('a')).toBe(false);
+      expect(storage.getString('b')).toStrictEqual('two');
 
-    storage.clearAll();
-    expect(storage.getAllKeys()).toEqual([]);
-  });
+      storage.clearAll();
+      expect(storage.getAllKeys()).toEqual([]);
+    },
+  );
 
-  it('should support encryption in multi-process mode', (context) => {
-    context.skip(
-      Platform.OS === 'web',
-      'multi-process mode is not supported on Web',
-    );
+  itOn(
+    ['native'],
+    'multi-process encryption is not supported on Web or the mock',
+  )('should support encryption in multi-process mode', () => {
     const storage = createMMKV({
       id: 'multi-process-encrypted-test',
       mode: 'multi-process',
@@ -1237,38 +1251,38 @@ describe('Deleting instances and checking if they exist', () => {
   });
 
   describe('Checking if an instance exists', () => {
-    it('should exist', (context) => {
-      context.skip(
-        Platform.OS === 'web',
-        'existsMMKV cannot detect a freshly-created empty instance on Web',
-      );
+    itOn(
+      ['native', 'mock'],
+      'existsMMKV cannot detect a freshly-created empty instance on Web',
+    )('should exist', () => {
       createMMKV({ id: 'some-instance' });
       const exists = existsMMKV('some-instance');
       expect(exists).toStrictEqual(true);
     });
 
-    it('should not exist', () => {
+    itOn(
+      ['native', 'web'],
+      'existsMMKV/deleteMMKV always return true on the mock',
+    )('should not exist', () => {
       const exists = existsMMKV('some-non-existing-instance');
       expect(exists).toStrictEqual(false);
     });
   });
 
   describe('Deleting an instance', () => {
-    it('should delete properly', (context) => {
-      context.skip(
-        Platform.OS === 'web',
-        'deleteMMKV cannot remove a freshly-created empty instance on Web',
-      );
+    itOn(
+      ['native', 'mock'],
+      'deleteMMKV cannot remove a freshly-created empty instance on Web',
+    )('should delete properly', () => {
       createMMKV({ id: 'some-instance' });
       const wasDeleted = deleteMMKV('some-instance');
       expect(wasDeleted).toStrictEqual(true);
     });
 
-    it('should delete properly and exists should be false', (context) => {
-      context.skip(
-        Platform.OS === 'web',
-        'existsMMKV/deleteMMKV semantics differ on Web',
-      );
+    itOn(
+      ['native'],
+      'existsMMKV/deleteMMKV semantics differ on Web and the mock',
+    )('should delete properly and exists should be false', () => {
       createMMKV({ id: 'some-instance' });
       const wasDeleted = deleteMMKV('some-instance');
       expect(wasDeleted).toStrictEqual(true);
@@ -1276,7 +1290,10 @@ describe('Deleting instances and checking if they exist', () => {
       expect(exists).toStrictEqual(false);
     });
 
-    it('should not delete', () => {
+    itOn(
+      ['native', 'web'],
+      'existsMMKV/deleteMMKV always return true on the mock',
+    )('should not delete', () => {
       const wasDeleted = deleteMMKV('some-non-existing-instance');
       expect(wasDeleted).toStrictEqual(false);
     });
